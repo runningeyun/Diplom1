@@ -21,4 +21,4 @@
 
 **Запуск автотестов и создание HTML-отчета о покрытии**
 
->  `$ pytest --cov=praktikum.burger --cov-report=html`
+>  `$ pytest --cov=practicum.burger --cov-report=html`

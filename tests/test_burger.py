@@ -1,5 +1,4 @@
 import pytest
-from practicum.burger import Burger
 from practicum.ingredient_types import INGREDIENT_TYPE_FILLING
 from data import BurgerData
 
@@ -24,20 +23,32 @@ class TestBurger:
         burger_with_ingredients.move_ingredient(index, new_index)
         assert burger_with_ingredients.ingredients[new_index].get_name() == ingredient_name
 
-    @pytest.mark.parametrize('has_fillings', [True, False])
-    def test_get_price(self, burger_with_ingredients, buns_mock, has_fillings):
-        if has_fillings is True:
-            expected_price = (buns_mock.get_price() * 2 + sum(ing.get_price() for ing in burger_with_ingredients.ingredients))
-            total_price = burger_with_ingredients.get_price()
-        else:
-            burger = Burger()
-            burger.set_buns(buns_mock)
-            expected_price = buns_mock.get_price() * 2
-            total_price = burger.get_price()
-
+    # Тесты на получение цены бургера разделены
+    def test_get_price_with_fillings(self, burger_with_ingredients, buns_mock):
+        expected_price = (buns_mock.get_price() * 2 + sum(ing.get_price() for ing in burger_with_ingredients.ingredients))
+        total_price = burger_with_ingredients.get_price()
         assert total_price == expected_price
 
-    def test_get_receipt(self, burger_with_ingredients):
+    def test_get_price_without_fillings(self, create_burger, buns_mock):
+        create_burger.set_buns(buns_mock)
+        expected_price = buns_mock.get_price() * 2
+        total_price = create_burger.get_price()
+        assert total_price == expected_price
+
+    # Добавлена проверка на получение рецепта без ингредиентов
+    def test_get_recipe_without_ingredients(self, create_burger, buns_mock):
+        create_burger.set_buns(buns_mock)
+        expected_receipt = [
+            f'(==== {BurgerData.BUNS[0]} ====)',
+            f'(==== {BurgerData.BUNS[0]} ====)\n',
+            f'Price: {BurgerData.PRICES[0] * 2}'
+        ]
+        expected_receipt = '\n'.join(expected_receipt)
+        receipt = create_burger.get_receipt()
+
+        assert receipt == expected_receipt
+
+    def test_get_receipt_with_ingredients(self, burger_with_ingredients):
         receipt = burger_with_ingredients.get_receipt()
 
         expected_receipt = [
